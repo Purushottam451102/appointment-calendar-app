@@ -332,6 +332,10 @@ const server = http.createServer((req, res) => {
             res.end(JSON.stringify(resObj ? resObj.data : { success: true, message: 'Disconnected Google Account' }));
         });
         return;
+    // Privacy Policy Route: /privacy-policy
+    if (reqUrl === '/privacy-policy' || reqUrl === '/privacy-policy.html') {
+        serveStaticFile(res, path.join(__dirname, 'privacy-policy.html'), 'text/html');
+        return;
     }
 
     // Static File Serving
