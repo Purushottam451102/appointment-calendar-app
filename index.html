@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Calendar & Schedule Manager</title>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Main Application Header -->
+        <header class="app-header glass-panel">
+            <div class="brand-section">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+                <div class="brand-title">
+                    <h1>Appointment Manager</h1>
+                    <p>Track, schedule & organize all your commitments</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <!-- Google Calendar Integration Controls -->
+                <div class="google-status-wrapper" id="googleStatusWrapper">
+                    <span class="google-status-pill disconnected" id="googleStatusPill">
+                        <i class="fa-brands fa-google"></i>
+                        <span id="googleStatusText">Not Connected</span>
+                    </span>
+                    <button class="btn btn-google" id="googleConnectBtn" title="Connect Google Account to sync appointments">
+                        <i class="fa-brands fa-google"></i>
+                        <span>Connect Google</span>
+                    </button>
+                    <button class="btn btn-google-sync" id="googleSyncBtn" style="display: none;" title="Sync Google Calendar Meetings into App">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span>Sync Google</span>
+                    </button>
+                    <button class="btn btn-icon btn-secondary" id="googleDisconnectBtn" style="display: none;" title="Disconnect Google Account">
+                        <i class="fa-solid fa-link-slash"></i>
+                    </button>
+                </div>
+
+                <button class="btn btn-secondary" id="fetchApiDataBtn" title="Fetch live appointments from Node.js backend API">
+                    <i class="fa-solid fa-cloud-arrow-down"></i>
+                    <span>Sync Live API</span>
+                </button>
+                 <button class="btn btn-secondary" id="themeToggleBtn" title="Toggle Light/Dark Theme">
+                     <i class="fa-solid fa-moon" id="themeIcon"></i>
+                     <span id="themeLabel">Dark</span>
+                 </button>
+                 <button class="btn btn-secondary" id="resetDataBtn" title="Reset to initial sample appointments">
+                     <i class="fa-solid fa-rotate-left"></i>
+                     <span>Reset Sample Data</span>
+                 </button>
+                 <button class="btn btn-primary" id="openNewAptBtn">
+                     <i class="fa-solid fa-plus"></i>
+                     <span>New Appointment</span>
+                 </button>
+            </div>
+        </header>
+
+        <!-- KPI / Overview Statistics Bar -->
+        <section class="stats-grid">
+            <div class="stat-card glass-panel">
+                <div class="stat-info">
+                    <div class="stat-label">Total Scheduled</div>
+                    <div class="stat-value" id="statTotal">0</div>
+                </div>
+                <div class="stat-icon blue">
+                    <i class="fa-solid fa-calendar-days"></i>
+                </div>
+            </div>
+
+            <div class="stat-card glass-panel">
+                <div class="stat-info">
+                    <div class="stat-label">Upcoming</div>
+                    <div class="stat-value" id="statUpcoming">0</div>
+                </div>
+                <div class="stat-icon purple">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+            </div>
+
+            <div class="stat-card glass-panel">
+                <div class="stat-info">
+                    <div class="stat-label">Completed</div>
+                    <div class="stat-value" id="statCompleted">0</div>
+                </div>
+                <div class="stat-icon emerald">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
+
+            <div class="stat-card glass-panel">
+                <div class="stat-info">
+                    <div class="stat-label">High Priority</div>
+                    <div class="stat-value" id="statHighPriority">0</div>
+                </div>
+                <div class="stat-icon amber">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calendar Toolbar: Month Controls & Filters -->
+        <section class="calendar-toolbar glass-panel">
+            <div class="month-nav">
+                <div class="current-month-display" id="currentMonthYear">August 2026</div>
+                <div class="nav-buttons">
+                    <button class="btn btn-icon" id="prevMonthBtn" title="Previous Month">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button class="btn btn-secondary" id="todayBtn">Today</button>
+                    <button class="btn btn-icon" id="nextMonthBtn" title="Next Month">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="search-filter-group">
+                <div class="search-input-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search appointment or client...">
+                </div>
+
+                <select id="categoryFilter" class="filter-select">
+                    <option value="ALL">All Categories</option>
+                    <option value="Health & Medical">Health & Medical</option>
+                    <option value="Business Meeting">Business Meeting</option>
+                    <option value="Consultation">Consultation</option>
+                    <option value="Client Call">Client Call</option>
+                    <option value="Personal Maintenance">Personal Maintenance</option>
+                    <option value="Personal">Personal</option>
+                    <option value="Legal & Regulatory">Legal & Regulatory</option>
+                </select>
+
+                <select id="statusFilter" class="filter-select">
+                    <option value="ALL">All Statuses</option>
+                    <option value="Upcoming">Upcoming</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Main Calendar View -->
+        <main class="calendar-view-panel glass-panel">
+            <div class="calendar-weekdays-grid">
+                <div class="weekday-label">Sun</div>
+                <div class="weekday-label">Mon</div>
+                <div class="weekday-label">Tue</div>
+                <div class="weekday-label">Wed</div>
+                <div class="weekday-label">Thu</div>
+                <div class="weekday-label">Fri</div>
+                <div class="weekday-label">Sat</div>
+            </div>
+
+            <div class="calendar-days-grid" id="calendarDaysGrid">
+                <!-- Day cells will be dynamically generated by app.js -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Date Detail Side Drawer (Opens when a day cell is clicked) -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <aside class="date-detail-drawer" id="dateDetailDrawer">
+        <div class="drawer-header">
+            <div class="drawer-title-group">
+                <h2 id="drawerDateTitle">August 17, 2026</h2>
+                <p id="drawerSubTitle">0 appointments scheduled</p>
+            </div>
+            <button class="btn btn-icon" id="closeDrawerBtn" title="Close Drawer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="drawer-body">
+            <div class="drawer-action-bar">
+                <span class="form-label">Day Timeline & Details</span>
+                <button class="btn btn-primary btn-sm" id="addAptForSelectedDateBtn">
+                    <i class="fa-solid fa-plus"></i> Add for this Date
+                </button>
+            </div>
+
+            <div id="drawerAppointmentsList">
+                <!-- Detailed Cards will be rendered here -->
+            </div>
+        </div>
+    </aside>
+
+    <!-- Create / Edit Appointment Modal Window -->
+    <div class="modal-backdrop" id="aptModalBackdrop">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Schedule New Appointment</h3>
+                <button class="btn btn-icon" id="closeModalBtn">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="aptForm" class="modal-body">
+                <input type="hidden" id="aptIdInput">
+
+                <div class="form-group">
+                    <label class="form-label" for="aptTitleInput">Appointment Title *</label>
+                    <input type="text" id="aptTitleInput" class="form-control" placeholder="e.g. Annual Dental Cleaning" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="aptCategoryInput">Category</label>
+                        <select id="aptCategoryInput" class="form-control">
+                            <option value="Health & Medical">Health & Medical</option>
+                            <option value="Business Meeting">Business Meeting</option>
+                            <option value="Consultation">Consultation</option>
+                            <option value="Client Call">Client Call</option>
+                            <option value="Personal Maintenance">Personal Maintenance</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Legal & Regulatory">Legal & Regulatory</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="aptDateInput">Date *</label>
+                        <input type="date" id="aptDateInput" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="aptStartTimeInput">Start Time *</label>
+                        <input type="time" id="aptStartTimeInput" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="aptEndTimeInput">End Time *</label>
+                        <input type="time" id="aptEndTimeInput" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="aptClientNameInput">Client / Host Name</label>
+                        <input type="text" id="aptClientNameInput" class="form-control" placeholder="e.g. Dr. Sarah Jenkins">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="aptClientContactInput">Contact / Email</label>
+                        <input type="text" id="aptClientContactInput" class="form-control" placeholder="e.g. sarah@clinic.com">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="aptPriorityInput">Priority Level</label>
+                        <select id="aptPriorityInput" class="form-control">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="aptStatusInput">Status</label>
+                        <select id="aptStatusInput" class="form-control">
+                            <option value="Upcoming" selected>Upcoming</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="aptLocationInput">Location / Virtual Meeting Link</label>
+                    <input type="text" id="aptLocationInput" class="form-control" placeholder="e.g. Google Meet or Clinic Room 402">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="aptNotesInput">Notes / Instructions</label>
+                    <textarea id="aptNotesInput" class="form-control" placeholder="Add preparation notes or special instructions..."></textarea>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <label class="checkbox-label" for="aptSyncGoogleCheckbox">
+                        <input type="checkbox" id="aptSyncGoogleCheckbox" checked>
+                        <span><i class="fa-brands fa-google text-google"></i> Push to my Google Calendar upon saving</span>
+                    </label>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveAptBtn">Save Appointment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="sampleData.js"></script>
+     <script src="app.js"></script>
+</body>
+</html>
