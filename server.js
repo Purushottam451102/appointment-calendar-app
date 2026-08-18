@@ -8,7 +8,7 @@ const path = require('path');
 const PORT = process.env.PORT || 3001;
 
 // API Configuration Parameters
-const API_BASE_URL = 'https://localhost:8800/auth/api';
+const API_BASE_URL = process.env.BACKEND_BASE_URL || 'http://localhost:8800/auth/api';
 const CLIENT_ID = 'f6ac7724-4634-48bf-a5bb-7acb5902c09e';
 const USER_ID = 'f78cb891-1ba0-4f54-9e94-d0e428d65073';
 

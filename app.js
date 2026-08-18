@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
             fetchApiDataBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Syncing...`;
         }
 
-        const url = 'http://localhost:8800/auth/api/appointment/client/f6ac7724-4634-48bf-a5bb-7acb5902c09e/user?user_id=f78cb891-1ba0-4f54-9e94-d0e428d65073&page=1&limit=100';
+        const url = '/api/appointments';
 
         fetch(url, {
             method: 'GET',
